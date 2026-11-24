@@ -116,6 +116,51 @@ describe("Snapshot", function()
 		assert.is_nil(S.db(w).snapshots[S.KEY])
 	end)
 
+	describe("on Forever, which has no realm and gives a surname", function()
+		-- client 1.60.1.71037: GetRealmName() == "", GetNormalizedRealmName() == "", UnitName("player") == "Giga", "Mogged"
+		before_each(function()
+			w.state.realm = ""
+			w.state.name, w.state.surname = "Giga", "Mogged"
+		end)
+
+		it("keys the character as Forever-<Name> <Surname> and saves the snapshot", function()
+			assert.are.equal("Forever-Giga Mogged", w.ns.Snapshot.key())
+			local text, snap, key = w.ns.Snapshot.save()
+			assert.is_not_nil(text)
+			assert.are.equal("Forever-Giga Mogged", key)
+			assert.are.equal("Giga Mogged", snap.character.name)
+			assert.are.equal("Forever", snap.character.realm)
+			assert.is_nil(snap.hidden)
+			assert.are.equal(text, S.db(w).snapshots[key])
+			assert.is_true(w.ns.Schema.validate("snapshot", snap))
+		end)
+
+		it("keys the price book as Forever-<Faction>", function()
+			local key, realm, faction = w.ns.PriceSources.key()
+			assert.are.equal("Forever-" .. faction, key)
+			assert.are.equal("Forever", realm)
+		end)
+
+		it("two characters with one first name and different surnames get different keys", function()
+			local first = w.ns.Snapshot.key()
+			w.state.surname = "Mcgoonith"
+			assert.are_not.equal(first, w.ns.Snapshot.key())
+		end)
+
+		it("a second UnitName value with a dash is taken as a realm, not a surname", function()
+			w.state.surname = "Other-Realm"
+			assert.are.equal("Forever-Giga", w.ns.Snapshot.key())
+		end)
+	end)
+
+	it("a named realm is used as before, and a secret realm still gives no key", function()
+		assert.are.equal("Synthetic-Testchar", w.ns.Snapshot.key())
+		assert.are.equal("Synthetic", (select(2, w.ns.PriceSources.key())))
+		w.state.realm = w:secret("Synthetic")
+		assert.is_nil(w.ns.Snapshot.key())
+		assert.is_nil(w.ns.PriceSources.key())
+	end)
+
 	it("copyText() goes compact above 65535 characters and says what it omitted", function()
 		local many = {}
 		for i = 1, 20000 do

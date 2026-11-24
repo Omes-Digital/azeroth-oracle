@@ -64,21 +64,62 @@ local function clientPart(now)
 	return part
 end
 
+-- World of Warcraft: Forever has no realms: GetRealmName and GetNormalizedRealmName both return "" and GetRealmID 0
+-- (seen in client 1.60.1.71037). The character key and the price book key still need a realm, so a readable but
+-- empty realm stands for this one.
+Snapshot.NO_REALM = "Forever"
+
+-- The normalized realm name; Snapshot.NO_REALM when the client reads an empty realm; nil (and hidden) when the realm
+-- is secret, raises an error or is missing.
 local function realmName()
 	local S = Safe()
-	local realm = readText("character.realm", api(nil, "GetNormalizedRealmName"))
-	if realm == nil then
-		local plain = S.read("character.realm", api(nil, "GetRealmName"))
-		if type(plain) == "string" then
-			realm = text((string.gsub(plain, "[%s%-]", "")))
+	local normalized = S.read("character.realm", api(nil, "GetNormalizedRealmName"))
+	local realm = text(normalized)
+	if realm ~= nil then
+		return realm
+	end
+	local plain = S.read("character.realm", api(nil, "GetRealmName"))
+	if type(plain) == "string" then
+		realm = text((string.gsub(plain, "[%s%-]", "")))
+		if realm ~= nil then
+			return realm
 		end
 	end
-	return realm
+	if normalized == "" or plain == "" then
+		return Snapshot.NO_REALM
+	end
+	if normalized ~= nil or plain ~= nil then
+		S.hide("character.realm")
+	end
+	return nil
+end
+
+function Snapshot.realm()
+	return realmName()
+end
+
+-- The player's name. Blizzard's clients return the realm as UnitName's second value for other realms' players and
+-- nil for the player; Forever returns the character's surname there ("Giga", "Mogged"). The surname is part of the
+-- name, so two characters with the same first name keep separate keys.
+local function playerName()
+	local first, second = Safe().read("character.name", api(nil, "UnitName"), "player")
+	local name = text(first)
+	if name == nil then
+		if first ~= nil then
+			Safe().hide("character.name")
+		end
+		return nil
+	end
+	local surname = text(second)
+	if surname ~= nil and not string.find(surname, "-", 1, true) then
+		name = name .. " " .. surname
+	end
+	return name
 end
 
 local function characterPart(now)
 	local S = Safe()
-	local name = readText("character.name", api(nil, "UnitName"), "player")
+	local name = playerName()
 	local _, classFile, classId = S.read("character.class", api(nil, "UnitClass"), "player")
 	local _, race, raceId = S.read("character.race", api(nil, "UnitRace"), "player")
 	local faction = S.read("character.faction", api(nil, "UnitFactionGroup"), "player")
@@ -384,9 +425,9 @@ function Snapshot.chars(key, create)
 	return chars[key]
 end
 
--- "<NormalizedRealm>-<Name>" or nil when either is unreadable.
+-- "<NormalizedRealm>-<Name>" or nil when either is unreadable. On Forever: "Forever-<Name> <Surname>".
 function Snapshot.key()
-	local name = text(Safe().read("character.name", api(nil, "UnitName"), "player"))
+	local name = playerName()
 	local realm = realmName()
 	if name and realm then
 		return realm .. "-" .. name

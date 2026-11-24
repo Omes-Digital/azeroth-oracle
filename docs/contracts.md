@@ -635,6 +635,11 @@ does not state where its data comes from; every card that uses it says "What's T
 
 ## 8. SavedVariables (`AzerothOracleDB`, account-wide)
 
+Forever has no realms: `GetRealmName()` and `GetNormalizedRealmName()` return `""` and `GetRealmID()` returns `0`
+(client 1.60.1.71037). A readable but empty realm is keyed as `Forever` (`Snapshot.NO_REALM`); a secret or
+unreadable realm still gives no key. `UnitName("player")` returns the character's surname as its second value there,
+so `<Name>` is `<Name> <Surname>` when a second value without a dash is present (`Forever-Giga Mogged`).
+
 ```lua
 AzerothOracleDB = {
   v = 1,

@@ -38,10 +38,11 @@ end
 -- realm and faction
 
 -- "<NormalizedRealm>-<FactionTag>", the realm and the faction group ("Alliance", "Horde", "Neutral"), or nil
--- when the realm cannot be read. The faction group falls back to "Neutral".
+-- when the realm cannot be read. The realm is the snapshot's (Snapshot.NO_REALM on Forever, which has none). The
+-- faction group falls back to "Neutral".
 function PriceSources.key()
 	local S = ns.Safe
-	local realm = S.read("prices.realm", S.api(nil, "GetNormalizedRealmName"))
+	local realm = ns.Snapshot.realm()
 	if type(realm) ~= "string" or realm == "" then
 		return nil
 	end
