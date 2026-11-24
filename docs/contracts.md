@@ -854,11 +854,21 @@ combat, a click on Stop or `/oracle scan` again.
 | state | action | advance on | timeout |
 |---|---|---|---|
 | resolve | `key = C_AuctionHouse.MakeItemKey(id)`; `C_AuctionHouse.GetItemKeyInfo(key)` | info non-nil, or `ITEM_KEY_ITEM_INFO_RECEIVED(id)` | 2 s, then mark `unresolved` |
-| wait_throttle | send only if fewer than 40 sends in the last 60 s, counted over every scan in the session (a stopped and restarted scan keeps the budget), and `C_AuctionHouse.IsThrottledMessageSystemReady()` | `C_Timer.After` to the window edge, or `AUCTION_HOUSE_THROTTLED_SYSTEM_READY` | none |
+| wait_throttle | send only if fewer than 90 sends in the last 60 s, counted over every scan in the session (a stopped and restarted scan keeps the budget), and `C_AuctionHouse.IsThrottledMessageSystemReady()` | `C_Timer.After` to the window edge, or `AUCTION_HOUSE_THROTTLED_SYSTEM_READY` | none |
 | query | `C_AuctionHouse.SendSearchQuery(key, sorts, false)`: `sorts = {}` for a commodity, `{ {sortOrder = Enum.AuctionHouseSortOrder.Buyout, reverseSort = false} }` for a single item (`{}` when the enum is absent). Results are read only once loaded: while `HasSearchResults(key)` is false, or `HasFullCommoditySearchResults(id)` / `HasFullItemSearchResults(key)` is false with `GetNum*SearchResults` = 0, the scan waits for the next results event (a missing function or a secret answer counts as loaded) | `COMMODITY_SEARCH_RESULTS_UPDATED(id)` when `info.isCommodity`, else `ITEM_SEARCH_RESULTS_UPDATED(itemKey)` | 3 s; one retry; then `no_result` |
 | read | commodity: rows `i = 1..min(50, GetNumCommoditySearchResults(id))` of `GetCommoditySearchResultInfo(id, i)`: `unit = unitPrice`, `qty = quantity - numOwnerItems`; `qty` total = `GetCommoditySearchResultsQuantity(id)`. Item: rows of `GetItemSearchResultInfo(key, i)` with `buyoutAmount`, unit = `buyoutAmount / quantity`, cheapest kept, no `book` | immediately | |
 
-No `RequestMore...`, `ReplicateItems`, `SearchForItemKeys`, purchase or post call. Entries go into the price book
+Before the table above runs, a browse pass prices the whole list with one query: after the same throttle wait,
+`C_AuctionHouse.SearchForItemKeys(keys, sorts)` with every resolved key (`sorts` cheapest first by
+`Enum.AuctionHouseSortOrder.Price`, `{}` when absent). On `AUCTION_HOUSE_BROWSE_RESULTS_UPDATED` / `_ADDED`, while
+`HasFullBrowseResults()` is false, `RequestMoreBrowseResults()` (counted as a send, at most 10 pages); then the rows
+of `GetBrowseResults()` give `unit = minPrice`, `qty = totalQuantity` per item. An item without a row is `no_result`
+and is not searched again. Only commodities (for their 50 price levels) and rows with `containsOwnerItem` go on to
+the per-item table, which replaces the browse entry when it reads one and keeps it otherwise (no retry). With no
+results event in 5 s, or without `SearchForItemKeys`, every item goes through the per-item table.
+
+No `RequestMoreCommoditySearchResults` / `RequestMoreItemSearchResults`, `ReplicateItems`, `SendBrowseQuery`,
+purchase or post call. Entries go into the price book
 with `source = "scan"`, `at = time()`, merged over the stored book for that realm and faction (newer `(id, source)`
 wins) and saved to `AzerothOracleDB.prices`. The stored book keeps at most 2000 entries and stays under the codec's
 1 MiB limit: the oldest entries (by `at`) are dropped first. The window shows `Scanning n/N` and a summary card at the end (found,

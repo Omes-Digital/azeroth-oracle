@@ -22,6 +22,8 @@ Safe.manifest = {
 			"GetItemSearchResultInfo", "GetItemSearchResultsQuantity", "GetNumCommoditySearchResults",
 			"GetNumItemSearchResults", "HasFullCommoditySearchResults", "HasFullItemSearchResults", "HasSearchResults",
 			"IsThrottledMessageSystemReady", "MakeItemKey", "SendSearchQuery",
+			-- the one-query first pass of a scan (Game/Scan.lua): every item's lowest price and quantity at once
+			"GetBrowseResults", "HasFullBrowseResults", "RequestMoreBrowseResults", "SearchForItemKeys",
 			-- the player's own auctions, readers only (Game/Parts.lua); QueryOwnedAuctions is not here on purpose
 			"GetNumOwnedAuctions", "GetOwnedAuctionInfo", "HasFullOwnedAuctionResults",
 		},

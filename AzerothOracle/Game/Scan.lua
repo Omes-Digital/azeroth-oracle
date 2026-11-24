@@ -3,12 +3,21 @@ ns.Scan = ns.Scan or {}
 local Scan = ns.Scan
 
 -- Our own auction scan of a given item list (contract 9.4). Read-only: it calls MakeItemKey, GetItemKeyInfo,
--- SendSearchQuery and the search-result getters of C_AuctionHouse (Has*SearchResults included) and nothing else (no
--- RequestMore..., no ReplicateItems, no SearchForItemKeys, no buy, bid, post or cancel). It starts only from a click
--- or /oracle scan (Scan.start is reached from nothing else), out of combat, with the auction house open, and one item
--- at a time:
+-- SearchForItemKeys, RequestMoreBrowseResults, SendSearchQuery and the browse- and search-result getters of
+-- C_AuctionHouse (Has*Results included) and nothing else (no ReplicateItems, no SendBrowseQuery, no buy, bid, post or
+-- cancel). It starts only from a click or /oracle scan (Scan.start is reached from nothing else), out of combat, with
+-- the auction house open, in two passes:
 --
---   resolve -> wait_throttle -> query -> read -> (next item | done)
+--   1. browse: one SearchForItemKeys for the whole list (and RequestMoreBrowseResults while the rows are not all
+--      there) gives every listed item's lowest price and total quantity, the way Auctionator's own scan gets a whole
+--      page of items per query. An item without a row has no listings and is not searched again.
+--   2. detail, one item at a time, only where the browse row is not enough: commodities (their 50 price levels feed a
+--      plan's "Price impact" line) and items where one of the lowest listings may be the player's own:
+--
+--        resolve -> wait_throttle -> query -> read -> (next item | done)
+--
+-- When the browse pass gets no answer (a client without SearchForItemKeys, or no results event in BROWSE_TIMEOUT),
+-- every item goes through the detail pass as before.
 --
 -- A scan never busy-waits: every wait is a C_Timer.After or an event. SendSearchQuery is limited by the client
 -- (100 per minute, doc text of C_AuctionHouse.SendSearchQuery); we keep to 90 sends in any 60 seconds and also wait
@@ -32,11 +41,14 @@ Scan.SEND_LIMIT = SEND_LIMIT
 local RESOLVE_TIMEOUT = 2
 local QUERY_TIMEOUT = 3
 local RECHECK = 1 -- a quiet re-check while the throttle is not ready (its event normally comes first)
+local BROWSE_TIMEOUT = 5 -- seconds without a browse results event before the detail pass takes every item
+local MAX_PAGES = 10 -- RequestMoreBrowseResults calls in one browse pass
 local MAX_LISTED = 10 -- names in a summary line
 
 local EVENTS = {
 	"AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED", "ITEM_KEY_ITEM_INFO_RECEIVED", "COMMODITY_SEARCH_RESULTS_UPDATED",
 	"ITEM_SEARCH_RESULTS_UPDATED", "AUCTION_HOUSE_THROTTLED_SYSTEM_READY",
+	"AUCTION_HOUSE_BROWSE_RESULTS_UPDATED", "AUCTION_HOUSE_BROWSE_RESULTS_ADDED",
 }
 Scan.EVENTS = EVENTS
 
@@ -81,7 +93,15 @@ end
 local function progress(r)
 	local window = ns.UI and ns.UI.Window
 	if window and type(window.setProgress) == "function" then
-		window.setProgress(r and ("Scanning " .. r.idx .. "/" .. #r.ids) or nil, r and r.idx, r and #r.ids)
+		local text, done, total
+		if r and r.state == "browse" then
+			text, done, total = "Scanning " .. #r.all .. " items", 0, #r.all
+		elseif r and r.base > 0 then
+			text, done, total = "Price levels " .. r.idx .. "/" .. #r.ids, r.idx, #r.ids
+		elseif r then
+			text, done, total = "Scanning " .. r.idx .. "/" .. #r.ids, r.idx, #r.ids
+		end
+		window.setProgress(text, done, total)
 	end
 end
 
@@ -127,7 +147,7 @@ end
 local function summaryCard(r, reason, saved, saveError)
 	local found, none, unresolved = #r.entries, #r.noResult, #r.unresolved
 	local done = r.done
-	local total = #r.ids
+	local total = #r.all
 	local partial = reason ~= nil
 	local title = partial and "Auction scan stopped" or "Auction scan finished"
 	local lines = { "Priced " .. found .. " of " .. total .. " items." }
@@ -166,7 +186,8 @@ local function finish(r, reason)
 		saved, saveError = ns.PriceSources.save(r.realmKey, r.realm, r.faction, r.entries, now)
 	end
 	Scan.last = {
-		found = #r.entries, noResult = r.noResult, unresolved = r.unresolved, total = #r.ids, done = r.done,
+		found = #r.entries, noResult = r.noResult, unresolved = r.unresolved, total = #r.all, done = r.done,
+		browsed = r.base,
 		reason = reason, partial = reason ~= nil, saved = saved,
 	}
 	ns.UI.Window.addCard(summaryCard(r, reason, saved, saveError), { show = reason ~= "combat" })
@@ -267,7 +288,7 @@ end
 local resolve, waitThrottle
 
 local function advance(r)
-	r.done = r.idx
+	r.done = r.base + r.idx
 	r.idx = r.idx + 1
 	r.retried = false
 	if r.idx > #r.ids then
@@ -275,6 +296,19 @@ local function advance(r)
 		return finish(r, nil)
 	end
 	return resolve(r)
+end
+
+-- An item of the detail pass that the browse pass already priced keeps that price when its own search fails, and
+-- has it replaced when the search reads one.
+local function keepOrNone(r, id, entry)
+	local slot = r.slot[id]
+	if entry and slot then
+		r.entries[slot] = entry
+	elseif entry then
+		r.entries[#r.entries + 1] = entry
+	elseif not slot then
+		r.noResult[#r.noResult + 1] = id
+	end
 end
 
 -- false (after stopping the scan) when combat started or the auction house is not open.
@@ -320,20 +354,17 @@ local function readResult(r)
 		end
 		return readItem(r, id)
 	end)
-	if ok and entry then
-		r.entries[#r.entries + 1] = entry
-	else
-		r.noResult[#r.noResult + 1] = id
-	end
+	keepOrNone(r, id, ok and entry or nil)
 	return advance(r)
 end
 
 local function onQueryTimeout(r)
-	if not r.retried then
+	-- one retry, but not for an item the browse pass already priced: its price is kept instead
+	if not r.retried and not r.slot[r.ids[r.idx]] then
 		r.retried = true
 		return waitThrottle(r)
 	end
-	r.noResult[#r.noResult + 1] = r.ids[r.idx]
+	keepOrNone(r, r.ids[r.idx], nil)
 	return advance(r)
 end
 
@@ -413,7 +444,9 @@ local function onResolveTimeout(r)
 	if info then
 		return resolved(r, info)
 	end
-	r.unresolved[#r.unresolved + 1] = r.ids[r.idx]
+	if not r.slot[r.ids[r.idx]] then
+		r.unresolved[#r.unresolved + 1] = r.ids[r.idx]
+	end
 	return advance(r)
 end
 
@@ -427,7 +460,9 @@ resolve = function(r)
 	local id = r.ids[r.idx]
 	local key = S().read("scan.key", S().api("C_AuctionHouse", "MakeItemKey"), id)
 	if type(key) ~= "table" then
-		r.unresolved[#r.unresolved + 1] = id
+		if not r.slot[id] then
+			r.unresolved[#r.unresolved + 1] = id
+		end
 		return advance(r)
 	end
 	r.key = key
@@ -436,6 +471,147 @@ resolve = function(r)
 		return resolved(r, info)
 	end
 	return arm(r, RESOLVE_TIMEOUT, onResolveTimeout)
+end
+
+---------------------------------------------------------------------------------------------------
+-- the browse pass
+
+-- The sorts of the browse query: cheapest first when the client has that enum value, else none.
+local function browseSorts()
+	local orders = S().field("scan.sort", S().global("Enum"), "AuctionHouseSortOrder")
+	local price = S().field("scan.sort", orders, "Price")
+	if not isInt(price) then
+		return {}
+	end
+	return { { sortOrder = price, reverseSort = false } }
+end
+
+-- Starts the detail pass over `ids` (r.ids becomes that list), or finishes when it is empty.
+local function detail(r, ids)
+	r.ids = ids
+	r.idx = 1
+	r.retried = false
+	if #ids == 0 then
+		r.idx = 0
+		r.done = #r.all
+		return finish(r, nil)
+	end
+	return resolve(r)
+end
+
+-- No usable browse answer: every item goes through the detail pass, as before the browse pass existed.
+local function browseFallback(r)
+	r.base = 0
+	r.entries, r.slot, r.noResult, r.unresolved = {}, {}, {}, {}
+	return detail(r, r.all)
+end
+
+-- Reads every browse row, then picks the items the detail pass still has to search.
+local function browseDone(r)
+	bump(r)
+	local rows = S().table(S().read("scan.browse", S().api("C_AuctionHouse", "GetBrowseResults")))
+	if not rows then
+		return browseFallback(r)
+	end
+	local now, byId = time(), {}
+	for i = 1, #rows do
+		local row = S().table(rows[i])
+		local id = S().field("scan.itemKey", field(row, "itemKey"), "itemID")
+		local unit, qty = field(row, "minPrice"), field(row, "totalQuantity")
+		if r.wanted[id] and type(unit) == "number" and unit >= 1 and type(qty) == "number" and qty >= 1 then
+			local seen = byId[id]
+			if not seen or unit < seen.unit then
+				byId[id] = { unit = round(unit), qty = round(qty), own = field(row, "containsOwnerItem") == true }
+			end
+		end
+	end
+	local queue = {}
+	for _, id in ipairs(r.all) do
+		local b = byId[id]
+		if b then
+			r.entries[#r.entries + 1] = { id = id, source = "scan", unit = b.unit, at = now, qty = b.qty }
+			r.slot[id] = #r.entries
+			local info = S().table(S().read("scan.info", S().api("C_AuctionHouse", "GetItemKeyInfo"), r.keys[id]))
+			if b.own or (info and field(info, "isCommodity") == true) then
+				queue[#queue + 1] = id
+			end
+		elseif r.keys[id] then
+			r.noResult[#r.noResult + 1] = id
+		end
+	end
+	r.base = #r.all - #queue
+	r.done = r.base
+	return detail(r, queue)
+end
+
+local function browseCheck(r)
+	if not guard() then
+		return
+	end
+	local full = S().read("scan.ready", S().api("C_AuctionHouse", "HasFullBrowseResults"))
+	if full == false and r.pages < MAX_PAGES then
+		local more = S().api("C_AuctionHouse", "RequestMoreBrowseResults")
+		if more and pcall(more) then
+			r.pages = r.pages + 1
+			sends[#sends + 1] = GetTime()
+			bump(r)
+			return arm(r, BROWSE_TIMEOUT, browseDone)
+		end
+	end
+	return browseDone(r)
+end
+
+local function browseSend(r)
+	if not guard() then
+		return
+	end
+	bump(r)
+	local now = GetTime()
+	pruneSends(now)
+	if #sends >= SEND_LIMIT then
+		return arm(r, math.max(0.05, sends[1] + SEND_WINDOW - now + 0.05), browseSend)
+	end
+	local ready = S().api("C_AuctionHouse", "IsThrottledMessageSystemReady")
+	if ready and S().read("scan.throttle", ready) ~= true then
+		r.browseWaiting = true
+		return arm(r, RECHECK, browseSend)
+	end
+	r.browseWaiting = false
+	local keys = {}
+	for _, id in ipairs(r.all) do
+		if r.keys[id] then
+			keys[#keys + 1] = r.keys[id]
+		end
+	end
+	if #keys == 0 then
+		return detail(r, {})
+	end
+	local search = S().api("C_AuctionHouse", "SearchForItemKeys")
+	sends[#sends + 1] = GetTime()
+	if not (search and pcall(search, keys, browseSorts())) then
+		return browseFallback(r)
+	end
+	r.browseSent = true
+	return arm(r, BROWSE_TIMEOUT, function(rr)
+		if rr.browseRows then
+			return browseDone(rr) -- rows came but HasFullBrowseResults never turned true
+		end
+		return browseFallback(rr)
+	end)
+end
+
+local function browse(r)
+	r.state = "browse"
+	progress(r)
+	for _, id in ipairs(r.all) do
+		local key = S().read("scan.key", S().api("C_AuctionHouse", "MakeItemKey"), id)
+		if type(key) == "table" then
+			r.keys[id] = key
+		else
+			r.unresolved[#r.unresolved + 1] = id
+		end
+	end
+	return browseSend(r)
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -475,6 +651,13 @@ local function onEvent(_, event, arg1)
 	elseif event == "AUCTION_HOUSE_THROTTLED_SYSTEM_READY" then
 		if r.state == "wait_throttle" then
 			return waitThrottle(r)
+		elseif r.state == "browse" and r.browseWaiting then
+			return browseSend(r)
+		end
+	elseif event == "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED" or event == "AUCTION_HOUSE_BROWSE_RESULTS_ADDED" then
+		if r.state == "browse" and r.browseSent then
+			r.browseRows = true
+			return browseCheck(r)
 		end
 	end
 end
@@ -555,12 +738,22 @@ function Scan.start(itemIds, opts)
 		return false
 	end
 	local leftOut = (opts and isInt(opts.leftOut) and opts.leftOut or 0) + over
+	local wanted = {}
+	for _, id in ipairs(ids) do
+		wanted[id] = true
+	end
 	run = {
-		ids = ids, idx = 1, done = 0, token = 0, state = "idle", retried = false,
-		entries = {}, noResult = {}, unresolved = {}, realmKey = key, realm = realm, faction = faction, leftOut = leftOut,
+		all = ids, ids = ids, idx = 1, done = 0, base = 0, token = 0, state = "idle", retried = false,
+		entries = {}, slot = {}, keys = {}, wanted = wanted, pages = 0,
+		noResult = {}, unresolved = {}, realmKey = key, realm = realm, faction = faction, leftOut = leftOut,
 	}
 	local r = run
-	resolve(r)
+	local canBrowse = S().api("C_AuctionHouse", "SearchForItemKeys") and S().api("C_AuctionHouse", "GetBrowseResults")
+	if canBrowse then
+		browse(r)
+	else
+		resolve(r)
+	end
 	return true
 end
 
