@@ -11,8 +11,9 @@ local Scan = ns.Scan
 --   resolve -> wait_throttle -> query -> read -> (next item | done)
 --
 -- A scan never busy-waits: every wait is a C_Timer.After or an event. SendSearchQuery is limited by the client
--- (100 per minute, doc text of C_AuctionHouse.SendSearchQuery); we keep to 40 sends in any 60 seconds and also wait
--- for IsThrottledMessageSystemReady / AUCTION_HOUSE_THROTTLED_SYSTEM_READY. It aborts on combat, on the auction
+-- (100 per minute, doc text of C_AuctionHouse.SendSearchQuery); we keep to 90 sends in any 60 seconds and also wait
+-- for IsThrottledMessageSystemReady / AUCTION_HOUSE_THROTTLED_SYSTEM_READY, which is the client's own pacing. (40 a
+-- minute made an 80-item list take over two minutes where Auctionator took seconds.) It aborts on combat, on the auction
 -- house closing and on a second /oracle scan; what was read until then is kept and marked as a partial result.
 --
 -- Prices are stored in the price book (5.3) of AzerothOracleDB.prices[<Realm>-<Faction>]: per item the lowest unit
@@ -25,8 +26,9 @@ local Scan = ns.Scan
 local MAX_IDS = 80
 local MAX_ROWS = 50 -- price levels of a commodity book (5.3)
 local ITEM_ROWS = 100 -- listings read for a single-item auction
-local SEND_LIMIT = 40 -- sends per SEND_WINDOW seconds, well under the documented 100 per minute
+local SEND_LIMIT = 90 -- sends per SEND_WINDOW seconds, under the documented 100 per minute
 local SEND_WINDOW = 60
+Scan.SEND_LIMIT = SEND_LIMIT
 local RESOLVE_TIMEOUT = 2
 local QUERY_TIMEOUT = 3
 local RECHECK = 1 -- a quiet re-check while the throttle is not ready (its event normally comes first)

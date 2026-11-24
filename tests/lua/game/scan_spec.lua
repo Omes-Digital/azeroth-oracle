@@ -182,7 +182,8 @@ describe("Scan (9.4)", function()
 			assert.are.equal(55, #book().items)
 		end)
 
-		it("keeps the 40 per 60 seconds budget across stopped and restarted scans", function()
+		it("keeps the per-minute budget across stopped and restarted scans", function()
+			local LIMIT = w.ns.Scan.SEND_LIMIT
 			local function batch(first)
 				local ids = {}
 				for i = 1, 80 do
@@ -199,7 +200,7 @@ describe("Scan (9.4)", function()
 			local a, b, c = batch(10000), batch(20000), batch(30000)
 			w.ns.Scan.start(a)
 			pass(10)
-			assert.are.equal(40, #w.auction.sent)
+			assert.is_true(#w.auction.sent <= LIMIT)
 			w.ns.Scan.abort("again") -- the Stop button
 			w.ns.Scan.start(b)
 			pass(10)
@@ -207,9 +208,9 @@ describe("Scan (9.4)", function()
 			assert.is_false(w.ns.Scan.running())
 			w.ns.Scan.start(c)
 			pass(10)
-			assert.are.equal(40, #w.auction.sent, "no send within the first minute after 40")
+			assert.are.equal(LIMIT, #w.auction.sent, "no send within the first minute after the limit")
 			w:run(20000)
-			assert.is_true(#w.auction.sent > 40)
+			assert.is_true(#w.auction.sent > LIMIT)
 			for i = 1, #w.auction.sent - 40 do
 				assert.is_true(w.auction.sent[i + 40].at - w.auction.sent[i].at >= 60,
 					"send " .. (i + 40) .. " came too early")
@@ -613,7 +614,7 @@ describe("Scan (9.4)", function()
 		end)
 	end)
 
-	it("a scan item list of 80 ids fits the 40 per minute budget in two windows", function()
+	it("a scan item list of 80 ids fits the per-minute budget in one window", function()
 		local ids = {}
 		for i = 1, 80 do
 			ids[i] = 7000 + i
