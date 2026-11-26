@@ -1,0 +1,1 @@
+{"expectPath":"/items/1","schema":"prices","value":{"at":1795392000,"faction":"Alliance","items":[{"at":1795392000,"id":2840,"source":"auctionator","unit":910},{"at":1795392000,"basis":"min","id":2840,"source":"tsm","tsm":{"market":1000},"unit":900}],"realm":"Synthetic","v":1}}

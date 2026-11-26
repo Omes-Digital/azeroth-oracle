@@ -1,0 +1,13 @@
+{
+  "data": {
+    "id": "gen-1795392004-eeeeeeeeee",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "total_cost": 0.000318,
+    "tokens_prompt": 1200,
+    "tokens_completion": 310,
+    "native_tokens_prompt": 1200,
+    "native_tokens_completion": 310,
+    "created_at": "2026-11-23T10:40:04Z",
+    "provider_name": "DeepSeek"
+  }
+}

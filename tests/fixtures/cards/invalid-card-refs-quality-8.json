@@ -1,0 +1,1 @@
+{"expectPath":"/refs/0/quality","value":{"actions":[],"at":1795392000,"kind":"profession","refs":[{"id":2841,"name":"Bronze Bar","quality":8,"type":"item"}],"sections":[{"heading":"Summary","lines":["Line"]}],"sources":[{"build":"1.60.1.70959","name":"Client tables (wago.tools)"}],"title":"Title","v":1,"warnings":[]}}

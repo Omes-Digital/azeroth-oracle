@@ -1,0 +1,13 @@
+{
+  "name": "azeroth-oracle-companion",
+  "version": "0.2.1",
+  "private": true,
+  "type": "module",
+  "description": "Local helper for the Azeroth Oracle addon. No dependencies; Node 26 runs the TypeScript directly.",
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "node --test --test-reporter=tap \"test/*.test.ts\"",
+    "benchmark": "node scripts/benchmark.ts",
+    "live-roundtrip": "node scripts/live-roundtrip.ts"
+  }
+}

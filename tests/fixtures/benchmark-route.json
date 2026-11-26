@@ -1,0 +1,130 @@
+{
+  "_comment": "Benchmark route for Blacksmithing 1-200. Transcribed by hand by the project owner from a guide dated 2026-11-04; it predates the hotfix of about 2026-11-20. Spell ids were matched by recipe name against the client tables for build 1.60.1.70959. statedCrafts is the guide's own craft count; the comparison in the tests evaluates the recipe-per-skill assignment under the project's own rules.",
+  "profession": "Blacksmithing",
+  "skillLine": 164,
+  "from": 1,
+  "to": 200,
+  "sourceDate": "2026-11-04",
+  "learnSkillSource": "benchmark (secondary): the start of the first band that uses a recipe",
+  "bands": [
+    {
+      "from": 1,
+      "to": 30,
+      "spell": 2660,
+      "name": "Rough Sharpening Stone",
+      "statedCrafts": 32
+    },
+    {
+      "from": 30,
+      "to": 65,
+      "spell": 3320,
+      "name": "Rough Grinding Stone",
+      "statedCrafts": 42
+    },
+    {
+      "from": 65,
+      "to": 75,
+      "spell": 2661,
+      "name": "Copper Chain Belt",
+      "statedCrafts": 10
+    },
+    {
+      "from": 75,
+      "to": 80,
+      "spell": 19666,
+      "name": "Silver Skeleton Key",
+      "statedCrafts": 5
+    },
+    {
+      "from": 80,
+      "to": 90,
+      "spell": 2668,
+      "name": "Rough Bronze Leggings",
+      "statedCrafts": 10
+    },
+    {
+      "from": 90,
+      "to": 100,
+      "spell": 2666,
+      "name": "Runed Copper Belt",
+      "statedCrafts": 13
+    },
+    {
+      "from": 100,
+      "to": 105,
+      "spell": 2674,
+      "name": "Heavy Sharpening Stone",
+      "statedCrafts": 5
+    },
+    {
+      "from": 105,
+      "to": 110,
+      "spell": 2666,
+      "name": "Runed Copper Belt",
+      "statedCrafts": 10
+    },
+    {
+      "from": 110,
+      "to": 125,
+      "spell": 2668,
+      "name": "Rough Bronze Leggings",
+      "statedCrafts": 15
+    },
+    {
+      "from": 125,
+      "to": 129,
+      "spell": 8768,
+      "name": "Iron Buckle",
+      "statedCrafts": 6
+    },
+    {
+      "from": 129,
+      "to": 140,
+      "spell": 9985,
+      "name": "Bronze Warhammer",
+      "statedCrafts": 11
+    },
+    {
+      "from": 140,
+      "to": 147,
+      "spell": 2672,
+      "name": "Patterned Bronze Bracers",
+      "statedCrafts": 17
+    },
+    {
+      "from": 147,
+      "to": 155,
+      "spell": 3501,
+      "name": "Green Iron Bracers",
+      "statedCrafts": 8
+    },
+    {
+      "from": 155,
+      "to": 165,
+      "spell": 3506,
+      "name": "Green Iron Leggings",
+      "statedCrafts": 12
+    },
+    {
+      "from": 165,
+      "to": 183,
+      "spell": 3501,
+      "name": "Green Iron Bracers",
+      "statedCrafts": 31
+    },
+    {
+      "from": 183,
+      "to": 190,
+      "spell": 9928,
+      "name": "Heavy Mithril Gauntlet",
+      "statedCrafts": 7
+    },
+    {
+      "from": 190,
+      "to": 200,
+      "spell": 7223,
+      "name": "Golden Scale Bracers",
+      "statedCrafts": 16
+    }
+  ]
+}

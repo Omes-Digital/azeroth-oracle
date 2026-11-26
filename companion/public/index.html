@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="oracle-token" content="{{TOKEN}}">
+<title>Azeroth Oracle helper</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<!-- Glyphs drawn for this page, used by reference from the header, the cards and the steps. -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="g-mark" viewBox="0 0 32 32"><path d="M16 2 L27 9 L27 23 L16 30 L5 23 L5 9 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 9 L16 16 L27 9 M16 16 L16 30" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".6"/><circle cx="16" cy="13.5" r="3.2" fill="currentColor"/></symbol>
+  <symbol id="g-profession" viewBox="0 0 24 24"><path d="M4 15h11l-1.5 3h-8z M8 18v3h4v-3 M15 15c2.5 0 4-1.2 5-3h-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 4l6 6 M5.5 5.5l3-3 2 2-3 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="g-gear" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 7v10 M8.5 11h7" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="g-whatnext" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></symbol>
+  <symbol id="g-snapshot" viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="g-price" viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="6.5" ry="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7v5c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5V7 M5.5 12v5c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-5" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="g-lookup" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15 15l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="g-training" viewBox="0 0 24 24"><path d="M3 6c3-1 6-1 9 1 3-2 6-2 9-1v12c-3-1-6-1-9 1-3-2-6-2-9-1z M12 7v12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="g-answer" viewBox="0 0 24 24"><path d="M19 3c-6 1-10 5-12 12l-1 4 4-1c6-2 9-6 9-15z M7 15l5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="g-pending" viewBox="0 0 24 24"><path d="M6 3h12 M6 21h12 M7 3c0 5 10 5 10 9s-10 4-10 9 M17 3c0 5-10 5-10 9s10 4 10 9" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="g-missing" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2.4"/><path d="M9.5 9.5c0-1.5 1.2-2.5 2.5-2.5s2.5 1 2.5 2.4c0 2-2.5 2-2.5 4 M12 16.5v.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="g-error" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 9.5v5 M12 17v.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="g-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9.5 9.5c0-1.5 1.2-2.5 2.5-2.5s2.5 1 2.5 2.4c0 2-2.5 2-2.5 4 M12 16.5v.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="g-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="top">
+  <div class="brand">
+    <svg class="brand-mark" aria-hidden="true" focusable="false"><use href="#g-mark"></use></svg>
+    <h1>Azeroth Oracle <span class="brand-sub">helper</span></h1>
+  </div>
+  <ul class="pills" aria-label="Helper status">
+    <li><button type="button" class="pill" id="pill-key" data-step="key"><span class="pill-label">Key</span> <span class="pill-value" id="pill-key-value">checking</span></button></li>
+    <li><button type="button" class="pill" id="pill-model" data-step="model"><span class="pill-label">Model</span> <span class="pill-value" id="pill-model-value">checking</span></button></li>
+    <li><button type="button" class="pill" id="pill-folder" data-step="folder"><span class="pill-label">Game folder</span> <span class="pill-value" id="pill-folder-value">checking</span></button></li>
+    <li><button type="button" class="pill" id="pill-spend" data-step="cap"><span class="pill-label">This month</span> <span class="pill-value" id="pill-spend-value">checking</span></button></li>
+  </ul>
+  <nav class="tabs" aria-label="Pages">
+    <button type="button" data-view="ask" class="tab">Ask</button>
+    <button type="button" data-view="spend" class="tab">Spend</button>
+    <button type="button" data-view="settings" class="tab">Settings</button>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+  <p id="banner" class="banner" role="status" hidden></p>
+
+  <!-- Settings: the guided setup on first run, the same four steps afterwards -->
+  <section id="view-settings" class="view" hidden aria-labelledby="h-settings">
+    <div class="view-head">
+      <h2 id="h-settings">Settings</h2>
+      <p id="settings-intro" class="lede">Four steps get the helper ready. Only your question and your character and game data leave this computer, and only to OpenRouter (or the address you set).</p>
+    </div>
+
+    <ol class="steps">
+      <li class="step" id="step-key">
+        <h3 class="step-h"><button type="button" class="step-head" id="head-key" aria-expanded="false" aria-controls="body-key">
+          <span class="step-num" aria-hidden="true">1</span>
+          <span class="step-title">Your OpenRouter key</span>
+          <span class="step-state" id="state-key-step">To do</span>
+          <span class="step-sum" id="sum-key"></span>
+        </button></h3>
+        <div class="step-body" id="body-key" hidden>
+          <p class="help">The helper pays for each answer with your own OpenRouter account. Create a key at openrouter.ai/keys, then paste it here. It is stored in your user settings folder and never shown again.</p>
+          <form id="key-form" autocomplete="off">
+            <label for="key-input">Key</label>
+            <input id="key-input" name="key" type="password" autocomplete="off" spellcheck="false" maxlength="512" aria-describedby="key-help">
+            <p class="hint" id="key-help">It starts with sk-or-. The helper checks it with OpenRouter when you save.</p>
+            <div class="actions">
+              <button type="submit" class="primary">Save key</button>
+              <button type="button" id="key-remove" class="quiet">Remove the saved key</button>
+            </div>
+          </form>
+          <p id="key-state" class="state" aria-live="polite"></p>
+          <div class="step-foot"><button type="button" class="next" data-next="model">Next: model</button></div>
+        </div>
+      </li>
+
+      <li class="step" id="step-model">
+        <h3 class="step-h"><button type="button" class="step-head" id="head-model" aria-expanded="false" aria-controls="body-model">
+          <span class="step-num" aria-hidden="true">2</span>
+          <span class="step-title">Model</span>
+          <span class="step-state" id="state-model-step">To do</span>
+          <span class="step-sum" id="sum-model"></span>
+        </button></h3>
+        <div class="step-body" id="body-model" hidden>
+          <p class="help">The model writes the answers. Only models that can use the helper's game-data tools are listed. Prices are US dollars per million tokens; a typical question uses a few thousand.</p>
+          <div class="row">
+            <label for="model-filter" class="inline">Search</label>
+            <input id="model-filter" type="search" placeholder="Name or id, for example deepseek" autocomplete="off">
+            <button type="button" id="models-refresh" class="quiet">Reload the list</button>
+          </div>
+          <div class="model-table">
+            <div class="model-cols" aria-hidden="true"><span>Model</span><span class="num">In</span><span class="num">Out</span></div>
+            <div id="model-list" class="model-list" role="radiogroup" aria-labelledby="head-model"></div>
+          </div>
+          <p id="model-detail" class="hint" aria-live="polite"></p>
+          <div class="actions"><button type="button" id="model-use" class="primary">Use this model</button></div>
+          <p id="model-state" class="state" aria-live="polite"></p>
+          <div class="step-foot"><button type="button" class="next" data-next="folder">Next: game folder</button></div>
+        </div>
+      </li>
+
+      <li class="step" id="step-folder">
+        <h3 class="step-h"><button type="button" class="step-head" id="head-folder" aria-expanded="false" aria-controls="body-folder">
+          <span class="step-num" aria-hidden="true">3</span>
+          <span class="step-title">Game folder</span>
+          <span class="step-state" id="state-folder-step">To do</span>
+          <span class="step-sum" id="sum-folder"></span>
+        </button></h3>
+        <div class="step-body" id="body-folder" hidden>
+          <p class="help">The helper reads the questions you ask in the game, and writes the answers back, through the game's version folder: the one that holds WTF and Interface, for example the one named _forever_.</p>
+          <fieldset class="choices">
+            <legend>Folders found on this computer</legend>
+            <div id="folder-candidates"></div>
+          </fieldset>
+          <label for="folder-input">Or type the full path</label>
+          <input id="folder-input" type="text" spellcheck="false" maxlength="1000" aria-describedby="folder-help">
+          <p class="hint" id="folder-help">Paste the path from your file browser. The helper checks that it holds a WTF folder.</p>
+          <div class="actions"><button type="button" id="folder-use" class="primary">Use this folder</button></div>
+          <p id="folder-state" class="state" aria-live="polite"></p>
+          <div class="step-foot"><button type="button" class="next" data-next="cap">Next: monthly cap</button></div>
+        </div>
+      </li>
+
+      <li class="step" id="step-cap">
+        <h3 class="step-h"><button type="button" class="step-head" id="head-cap" aria-expanded="false" aria-controls="body-cap">
+          <span class="step-num" aria-hidden="true">4</span>
+          <span class="step-title">Monthly cap</span>
+          <span class="step-state" id="state-cap-step">To do</span>
+          <span class="step-sum" id="sum-cap"></span>
+        </button></h3>
+        <div class="step-body" id="body-cap" hidden>
+          <p class="help">The helper refuses a question that could take this month's spend past the cap, so a runaway answer cannot surprise you.</p>
+          <label for="cap-input">Cap in euro</label>
+          <div class="money-input"><span aria-hidden="true">€</span><input id="cap-input" type="number" min="0" max="10000" step="0.5" inputmode="decimal" aria-describedby="cap-help"></div>
+          <p class="hint" id="cap-help">From 0 to 10000. Most questions cost well under one cent with the recommended model.</p>
+          <label class="check"><input id="web-input" type="checkbox"> Allow web search for questions the game data cannot answer</label>
+          <p class="hint">When on, the model may send search queries based on your question (with private details removed) to OpenRouter's web-search provider.</p>
+          <div class="actions"><button type="button" id="cap-use" class="primary">Save cap and web search</button></div>
+          <p id="cap-state" class="state" aria-live="polite"></p>
+          <div class="step-foot"><button type="button" class="next" data-next="done">Finish</button></div>
+        </div>
+      </li>
+    </ol>
+
+    <div id="setup-done" class="done-panel" hidden tabindex="-1" aria-labelledby="h-done">
+      <h3 id="h-done">You are set</h3>
+      <p id="done-todo" class="todo-line" hidden></p>
+      <p>Addons cannot reach the internet, and the game reads and writes addon files only when the interface reloads. So a question from the game takes two clicks, each with one reload:</p>
+      <ol class="how">
+        <li><strong>Ask in the game window.</strong> Click the book at the minimap to open the Azeroth Oracle window, write your question and click Ask.</li>
+        <li><strong>Your interface reloads once to send it.</strong> The reload writes the question to disk, where this helper picks it up and asks the model.</li>
+        <li><strong>When this page shows the answer, click Load the answer in the game.</strong> It reloads once more, so the game can read the answer file.</li>
+      </ol>
+      <p>You can also ask right here, without any reload.</p>
+      <div class="actions"><button type="button" id="go-ask" class="primary">Start asking</button></div>
+    </div>
+
+    <section id="price-files" class="panel prices" aria-labelledby="h-prices">
+      <h3 id="h-prices">Price files <span class="optional">optional</span></h3>
+      <p class="help">Auction prices and sale rates without the TradeSkillMaster addon. When you choose a region and a realm type, the helper fetches price files from public-data.tradeskillmaster.com and sends nothing about you but that region, that realm type and the faction you play (Horde or Alliance).</p>
+      <div class="pair">
+        <div>
+          <label for="tsm-region">Region</label>
+          <select id="tsm-region"><option value="">Off</option><option value="us">Americas (us)</option><option value="eu">Europe (eu)</option><option value="kr">Korea (kr)</option><option value="tw">Taiwan (tw)</option><option value="cn">China (cn)</option></select>
+        </div>
+        <div>
+          <label for="tsm-realm">Realm type</label>
+          <select id="tsm-realm"><option value="">Off</option><option value="normal">Normal</option><option value="pvp">PvP</option><option value="roleplay">Roleplay</option><option value="roleplay-pvp">Roleplay PvP</option></select>
+        </div>
+      </div>
+      <p class="hint">Off until you choose both. The helper then fetches the file of each faction you played in the last 30 days and the file of the region, each at most once per update. One choice covers all your characters, so pick the realm type you play on.</p>
+      <div class="actions"><button type="button" id="tsm-use" class="primary">Save price files</button></div>
+      <p id="tsm-state" class="state" aria-live="polite"></p>
+      <ul id="tsm-files" class="file-list"></ul>
+      <p class="hint">The game reads its copy of these prices when the interface loads. After a new file arrived, click Reload in the Azeroth Oracle window in the game, or log in again.</p>
+      <p class="credit">Pricing data from <a href="https://tradeskillmaster.com" rel="noopener noreferrer" target="_blank">TradeSkillMaster</a>. Azeroth Oracle is not made or endorsed by TradeSkillMaster.</p>
+    </section>
+  </section>
+
+  <!-- Ask -->
+  <section id="view-ask" class="view" hidden aria-labelledby="h-ask">
+    <h2 id="h-ask" class="vh">Ask</h2>
+    <div class="ask-grid">
+      <div class="ask-main">
+        <form id="ask-form" class="composer" aria-label="Ask a question">
+          <div class="composer-top">
+            <label for="char-select" class="inline">Character</label>
+            <select id="char-select" aria-describedby="char-hint"></select>
+          </div>
+          <p id="char-hint" class="hint"></p>
+          <label for="question">Your question</label>
+          <textarea id="question" rows="3" maxlength="500" placeholder="Where should I level Blacksmithing from 95?" aria-describedby="ask-kbd"></textarea>
+          <div class="chips" id="chips" aria-label="Example questions">
+            <button type="button" class="chip">Where should I level Blacksmithing from 95?</button>
+            <button type="button" class="chip">Which gear upgrades can I get at my level?</button>
+            <button type="button" class="chip">What should I do next in my zone?</button>
+            <button type="button" class="chip">Which class spells can I train now?</button>
+            <button type="button" class="chip">Is it cheaper to buy Bronze Bars or smelt them?</button>
+          </div>
+          <div class="composer-foot">
+            <p class="hint" id="ask-kbd">Ctrl+Enter sends. Each answer costs a little from your OpenRouter credit.</p>
+            <button type="submit" id="ask-button" class="primary">Ask</button>
+          </div>
+        </form>
+
+        <p id="ask-state" class="vh" aria-live="polite"></p>
+        <div id="working" class="working" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="working-text">Asking the model.</span>
+          <span class="working-secs" aria-hidden="true"><span id="working-secs">0</span> s</span>
+        </div>
+        <div id="ask-error" class="error-card" hidden tabindex="-1">
+          <svg class="error-glyph" aria-hidden="true" focusable="false"><use href="#g-error"></use></svg>
+          <div>
+            <h3 id="ask-error-title"></h3>
+            <p id="ask-error-next"></p>
+            <p id="ask-error-detail" class="hint"></p>
+            <div class="actions" id="ask-error-actions"></div>
+          </div>
+        </div>
+
+        <h2 class="thread-h">Answers</h2>
+        <div id="thread" class="thread"></div>
+        <div id="thread-empty" class="empty">
+          <p><strong>No answers yet.</strong> Type a question above, or pick one of the examples, and press Ask. Answers stay here, newest first, until you close the page.</p>
+        </div>
+      </div>
+
+      <aside class="side" aria-labelledby="h-game">
+        <div class="panel">
+          <h2 id="h-game">Questions from the game</h2>
+          <div id="pending-list" class="pending-list" aria-live="polite"></div>
+          <div id="pending-empty" class="empty">
+            <p><strong>Nothing from the game yet.</strong> In the game, click the book at the minimap to open the Azeroth Oracle window, write your question and click Ask. Your interface reloads once, and the question shows up here within a few seconds. The helper answers it at once.</p>
+            <div id="pending-nofolder" hidden>
+              <p>The helper cannot see the game's questions until it knows the game folder.</p>
+              <div class="actions"><button type="button" id="pending-set-folder" class="secondary">Set the game folder</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="bridge" class="panel">
+          <h2 id="h-bridge">Clipboard bridge</h2>
+          <label class="check"><input id="bridge-input" type="checkbox"> Answer the questions I copy in the game</label>
+          <p class="help" id="bridge-help">Set the game's Questions to copy and paste (the Questions button in Settings of the Azeroth Oracle window). Then click Ask, press Ctrl+C, and a few seconds later click Paste answer and press Ctrl+V. No reloads, no switching to this page. A small watcher checks the clipboard twice a second and passes on only a question copied from the game. Anything else you copy stays on the clipboard: it is not kept, logged or sent.</p>
+          <p id="bridge-state" class="state" aria-live="polite"></p>
+        </div>
+
+        <details id="advanced" class="panel advanced">
+          <summary>Advanced: copy and paste mode</summary>
+          <p class="help">Use this when reloads are a problem, for example in a group: the game and this page swap text by copy and paste instead. Switch the game to it in the Azeroth Oracle window: open Settings and click the Questions button.</p>
+          <h3>From the game to here</h3>
+          <label for="paste-text">Text from the Copy button of the Azeroth Oracle window in the game</label>
+          <textarea id="paste-text" rows="3" spellcheck="false"></textarea>
+          <div class="actions"><button type="button" id="paste-button" class="secondary">Read pasted text</button></div>
+          <p id="paste-state" class="state" aria-live="polite"></p>
+          <h3>From here to the game</h3>
+          <p id="copy-empty" class="hint">Ask a question on this page first. Its answer text appears here, ready for the Paste button of the Azeroth Oracle window in the game.</p>
+          <div id="copy-box" hidden>
+            <label for="copy-text">Answer text for the Paste button in the game</label>
+            <textarea id="copy-text" rows="3" readonly></textarea>
+            <div class="actions"><button type="button" id="copy-button" class="secondary">Copy</button></div>
+            <p id="copy-state" class="state" aria-live="polite"></p>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Spend -->
+  <section id="view-spend" class="view" hidden aria-labelledby="h-spend">
+    <div class="view-head">
+      <h2 id="h-spend">Spend</h2>
+      <p class="lede" id="spend-summary">What the helper's own model calls cost this month, in euro.</p>
+    </div>
+    <div class="tiles">
+      <div class="tile"><span class="tile-label">This month</span><span class="tile-value" id="tile-month">€0.00</span></div>
+      <div class="tile"><span class="tile-label">Cap</span><span class="tile-value" id="tile-cap">€0.00</span></div>
+      <div class="tile"><span class="tile-label">Left</span><span class="tile-value" id="tile-left">€0.00</span></div>
+    </div>
+    <progress id="spend-progress" class="spend-bar" max="1" value="0" aria-label="Share of the cap spent">0%</progress>
+    <div class="table-wrap" id="spend-wrap">
+      <table id="spend-table" class="data">
+        <thead><tr><th scope="col">Time (UTC)</th><th scope="col">Model</th><th scope="col" class="num">Tokens in</th><th scope="col" class="num">Tokens out</th><th scope="col" class="num">Cost (EUR)</th><th scope="col">Source</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div id="spend-empty" class="empty" hidden>
+      <p><strong>Nothing spent this month.</strong> Each model call the helper makes adds a row here, with its tokens and cost.</p>
+    </div>
+  </section>
+</main>
+<script src="/app.js" defer></script>
+</body>
+</html>

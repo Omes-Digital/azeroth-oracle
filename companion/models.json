@@ -1,0 +1,12 @@
+{
+  "defaults": {
+    "answer": "deepseek/deepseek-v4.1-flash-1017",
+    "parser": "deepseek/deepseek-v4.1-flash-1017"
+  },
+  "extras": {
+    "anthropic/claude-sonnet-5.5": {
+      "cacheControl": true,
+      "provider": { "only": ["anthropic"], "allow_fallbacks": false }
+    }
+  }
+}

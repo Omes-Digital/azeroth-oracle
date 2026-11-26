@@ -1,0 +1,185 @@
+# Acceptance checks and the helper's tests on Windows on every pull request and push to main; release archives on
+# a version tag.
+#
+# The package job also runs on a pull request labelled "package", so a change to the build can be tried on all
+# platforms before it is tagged. macOS minutes are dear, so it does not run on every push. Adding the label starts
+# the package job alone; adding any other label starts nothing.
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+# A new push replaces the run for the push before it. A label gets a group of its own, so labelling a pull request
+# never cancels a run that is under way.
+concurrency:
+  group: ci-${{ github.ref }}-${{ github.event.action == 'labeled' && format('label-{0}', github.event.label.name) || 'code' }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Acceptance checks
+    # Skipped for a label. If this job ever becomes a required check, change that first: GitHub counts a skipped
+    # job as passed.
+    if: github.event.action != 'labeled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.7.0"
+      - uses: leafo/gh-actions-lua@32909a2dea0a48c433aec79e7fcd31b4cd55800f # v13.1.0
+        with:
+          luaVersion: "luajit-2.1"
+      - uses: leafo/gh-actions-luarocks@1c4a92caecc8f6850f673cbadfd57b3e555417ce # v6.1.1
+      - name: Install busted and luacheck
+        run: |
+          luarocks install busted
+          luarocks install luacheck
+      # The pinned sources the checks read: client tables, ForeverDB, What's Training, the interface source and
+      # the public model listing. Fetched once, then kept until the pins change.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache
+          key: check-sources-${{ hashFiles('scripts/fetch_cache.py', 'AzerothOracle_Data/manifest.json', 'tools/luacheck/forever_globals.lua', 'tools/bake/wagocache.py') }}
+      - name: Fetch the pinned sources
+        run: python3 scripts/fetch_cache.py
+      # The live round trip needs a key and reports NOT RUN without one; it is never run here.
+      - name: Run the six checks
+        run: ./scripts/check.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: check-summary
+          path: build/check/summary.json
+          if-no-files-found: ignore
+
+  # The helper's tests on Windows, where most players run it: paths, file locks and renames, the account folders.
+  # The six checks above run on Linux only.
+  helper-windows:
+    name: Helper tests on Windows
+    if: github.event.action != 'labeled'
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      # The package is exported with LF line endings (scripts/package.py), so the tests read the same bytes.
+      - name: Keep LF line endings in the checkout
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.7.0"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      # The Lua host tests need luajit: the one the Windows package ships, built here as the package job builds it.
+      - name: Build LuaJIT as the Windows package does
+        shell: bash
+        run: |
+          python scripts/package.py --os win32 --arch x64 --out build/pkg
+          python - <<'EOF'
+          import glob, os, zipfile
+          (archive,) = glob.glob("build/pkg/*.zip")
+          with zipfile.ZipFile(archive) as z:
+              (member,) = [n for n in z.namelist() if n.endswith("/Helper/runtime/luajit.exe")]
+              os.makedirs("build/luajit", exist_ok=True)
+              with open("build/luajit/luajit.exe", "wb") as f:
+                  f.write(z.read(member))
+          EOF
+          cygpath -w "$PWD/build/luajit" >> "$GITHUB_PATH"
+      - name: Fetch the public model listing
+        shell: bash
+        run: python -c "import sys; sys.path.insert(0, 'scripts'); import fetch_cache; fetch_cache.models_listing()"
+      # Every test must run and pass. Two may skip, by name: they check POSIX file modes, which Windows has not.
+      - name: Run the helper tests
+        shell: bash
+        run: |
+          luajit -v
+          set +e
+          node --test --test-reporter=tap "companion/test/*.test.ts" > build/helper-tap.txt 2>&1
+          code=$?
+          set -e
+          python scripts/tap_gate.py build/helper-tap.txt "$code" \
+            --allow-skip "user config file is mode 0o600 in a 0o700 directory, written atomically" \
+            --allow-skip "at most once per update: a data folder that is read-only is not downloaded into"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: helper-tests-windows
+          path: build/helper-tap.txt
+          if-no-files-found: ignore
+
+  package:
+    name: Package ${{ matrix.os }}-${{ matrix.arch }}
+    # A pull request opened with the label already on it sends "opened" and then "labeled"; only the second one
+    # builds, so the matrix runs once.
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') ||
+      (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'package') &&
+       github.event.action != 'opened' &&
+       (github.event.action != 'labeled' || github.event.label.name == 'package'))
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-15, os: darwin, arch: arm64 }
+          - { runner: macos-15, os: darwin, arch: x64 }
+          - { runner: ubuntu-22.04, os: linux, arch: x64 }
+          - { runner: windows-2022, os: win32, arch: x64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      # Builds the archive and starts the packaged helper with node and luajit off the PATH. The tag name reaches
+      # the script through the environment, never as shell text.
+      - name: Build and smoke-test
+        shell: bash
+        env:
+          PKG_OS: ${{ matrix.os }}
+          PKG_ARCH: ${{ matrix.arch }}
+        run: |
+          set -- --os "$PKG_OS" --arch "$PKG_ARCH" --smoke
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            set -- "$@" --version "${GITHUB_REF_NAME#v}"
+          fi
+          python scripts/package.py "$@"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ matrix.os }}-${{ matrix.arch }}
+          path: build/release/*
+          if-no-files-found: error
+
+  release:
+    name: Draft release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [checks, package]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: release
+      - name: Checksums
+        run: |
+          cd release
+          sha256sum -- * > ../SHA256SUMS.txt
+          mv ../SHA256SUMS.txt .
+          cat SHA256SUMS.txt
+      # A draft: a person reads it and publishes it.
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --draft --title "$GITHUB_REF_NAME" --generate-notes

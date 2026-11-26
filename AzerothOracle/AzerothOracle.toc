@@ -1,0 +1,57 @@
+## Interface: 16001
+## Title: Azeroth Oracle
+## Notes: Profession plans, gear upgrades and next steps for your character.
+## Version: 0.2.1
+## SavedVariables: AzerothOracleDB
+## OptionalDeps: Auctionator, TradeSkillMaster, Pawn, GearQuestForever, RXPGuides, OpenMap
+## IconTexture: Interface\Icons\INV_Misc_Book_09
+## AddonCompartmentFunc: AzerothOracle_OnCompartmentClick
+## AddonCompartmentFuncOnEnter: AzerothOracle_OnCompartmentEnter
+## AddonCompartmentFuncOnLeave: AzerothOracle_OnCompartmentLeave
+Core\Util.lua
+Core\Json.lua
+Core\Schema.lua
+Core\Cards.lua
+Core\Registry.lua
+Core\Codec.lua
+Core\Rules.lua
+Core\Prices.lua
+Core\Parser.lua
+Core\Planner\Optimiser.lua
+Core\Planner\ProfessionProblem.lua
+Core\Planner\Profession.lua
+Core\Planner\GearWeights.lua
+Core\Planner\Gear.lua
+Core\Planner\WhatNext.lua
+Core\Planner\Training.lua
+Core\Planner\Lookup.lua
+Core\Planner\Guide.lua
+Core\Planner\Sell.lua
+Core\Planner\Craft.lua
+Core\Tools.lua
+Core\Suggest.lua
+Game\Safe.lua
+Game\Init.lua
+Game\DataLoader.lua
+Game\Snapshot.lua
+Game\Parts.lua
+Game\Capture.lua
+Game\PublicPrices.lua
+Game\PriceSources.lua
+Game\Adapters\Auctionator.lua
+Game\Adapters\Map.lua
+Game\Adapters\Pawn.lua
+Game\Adapters\GearQuest.lua
+Game\Adapters\RestedXP.lua
+Game\Adapters\TSM.lua
+Game\Scan.lua
+Game\Runner.lua
+Game\Ask.lua
+Game\UI\CardView.lua
+Game\UI\CopyBox.lua
+Game\UI\Feel.lua
+Game\UI\Window.lua
+Game\UI\Minimap.lua
+Game\Slash.lua
+PublicPrices.lua
+Inbox.lua

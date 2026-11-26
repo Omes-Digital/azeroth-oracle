@@ -1,0 +1,21 @@
+{
+  "port": 4747,
+  "capEur": 20,
+  "usdToEur": 1.0,
+  "maxRounds": 6,
+  "maxTokens": 8000,
+  "reasoningEffort": "low",
+  "maxToolCalls": 16,
+  "toolResultMaxChars": 60000,
+  "requestTimeoutMs": 120000,
+  "baseUrl": "https://openrouter.ai/api/v1",
+  "webSearch": true,
+  "webSearchMaxResults": 5,
+  "webSearchMaxCalls": 5,
+  "webSearchUsdFallback": 0.02,
+  "modelsCacheSec": 86400,
+  "pendingMaxAgeSec": 21600,
+  "wowDir": null,
+  "luajit": "luajit",
+  "dataDir": "companion/.data"
+}

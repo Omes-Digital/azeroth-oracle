@@ -1,0 +1,1 @@
+{"expectPath":"/cards/0/title","schema":"answer","value":{"answerId":"a1795392042-1","build":"1.60.1.70959","cards":[{"actions":[],"at":1795392000,"kind":"profession","sections":[{"heading":"Summary","lines":["Line"]}],"sources":[{"build":"1.60.1.70959","name":"Client tables (wago.tools)"}],"title":"","v":1,"warnings":[]}],"createdAt":1795392042,"v":1}}

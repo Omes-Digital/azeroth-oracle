@@ -1,0 +1,1 @@
+{"value":{"actions":[{"data":{"items":[2841,2842]},"label":"Scan prices","type":"scan"}],"at":1795392000,"kind":"profession","sections":[{"heading":"Summary","lines":["Expected gold: 12g 40s"]}],"sources":[{"build":"1.60.1.70959","name":"Client tables (wago.tools)"}],"title":"Blacksmithing 1 to 200","v":1,"warnings":["Skill-up rule classic-linear-v1 is an assumption."]}}

@@ -1,0 +1,35 @@
+{
+  "id": "gen-1795392002-cccccccccc",
+  "object": "chat.completion",
+  "created": 1795392000,
+  "provider": "DeepSeek",
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "system_fingerprint": null,
+  "choices": [
+    {
+      "index": 0,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "message": {
+        "role": "assistant",
+        "refusal": null,
+        "reasoning": null,
+        "content": "{\"cards\":[{\"actions\":[],\"at\":1795392000,\"kind\":\"profession\",\"sections\":[{\"heading\":\"Summary\",\"lines\":[\"Expected gold: 12g 40s\"]}],\"sources\":[{\"build\":\"1.60.1.70959\",\"name\":\"Client tables (wago.tools)\"}],\"title\":\"Blacksmithing 95 to 150\",\"v\":1,\"warnings\":[]}],\"usedGeneralKnowledge\":false}"
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1200,
+    "completion_tokens": 310,
+    "total_tokens": 1510,
+    "cost": 0.0004213,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 40
+    }
+  }
+}

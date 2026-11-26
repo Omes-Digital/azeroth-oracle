@@ -1,0 +1,209 @@
+{
+ "build": "1.60.1.71037",
+ "bakedAt": 1795473692,
+ "foreverdb": {
+  "commit": "ebc70c0b59c659ca89e779b3505080dd1d49bd40",
+  "version": "2026.11.23.41",
+  "sha256": {
+   "ForeverDB/ForeverDB.lua": "930392a628e8d5b7321c711916ae4db91b8c30bcb46dbc0b334fbbd7430f6eab",
+   "ForeverDB/ForeverDB_2.lua": "5b531bd6c5950b9f4dd06664019986e1f1c12ea538f1e96bdc0dd541a2a0b1bc",
+   "ForeverDB/ForeverDB_3.lua": "922fe07b4a83f1082d0e5ba54513321962d11f26919a4d06d18d24e706d6ed38",
+   "ForeverDB/ForeverDB_4.lua": "2d9cf6af95782a1002cb9299ef927583668bcc415da1e9c92a85be89b5e192ef",
+   "ForeverDB_Full/ForeverDB_Full.lua": "36db7a72bd12113d017497b22aafd023fb116bb796934aa66ba88aad82549bdb",
+   "ForeverDB_Full/ForeverDB_Full_2.lua": "d0658e656f1280ff423983cd15bbf2479795b57c66de9c472c29552787a0b56f",
+   "ForeverDB_Full/ForeverDB_Full_3.lua": "4bf11e95ac3473eccae8b447c8aa0cd6d68d0f1e9772f84fc031a03085f74a5f",
+   "ForeverDB_Full/ForeverDB_Full_4.lua": "1eaefc9a772fef3dbd55e93fc7aa8a3cc8c88dc6a7b837feffe00471a12308a3",
+   "ForeverDB_Full/ForeverDB_Full_5.lua": "dad089064610b919d893907c601d03634960a783e4e6981d6692b2b837428287",
+   "ForeverDB_Full/ForeverDB_Full_6.lua": "f36d2f130ed8dad120a81f82d65ab8437f1f2df7e7ec4c713aa7487194cdf200"
+  }
+ },
+ "whatstraining": {
+  "commit": "0de3283e92421a1339c1e890f4369a1b21a00a78",
+  "sha256": {
+   "Classes/Camelot/Druid.lua": "46c283e26d17273569de90f1619d213382aa8681696895d7d48ccee8e76df728",
+   "Classes/Camelot/Hunter.lua": "f59906a497e649012f3fc6ab4654d27ed91e0920cfbabc173e791f5014595734",
+   "Classes/Camelot/Mage.lua": "1a36177de4ed5aafb96a862a284e804f1a3cac818ac2d79136fb64fb6859a794",
+   "Classes/Camelot/Paladin.lua": "0114021808896ef896b77f42106e9ebdd350a8953aed5711a4e51622283df9a1",
+   "Classes/Camelot/Priest.lua": "cc67119a0247f9c24d2c18a424935484746865b6da8452390f415eb73993a5a9",
+   "Classes/Camelot/Rogue.lua": "cff7710e2a024de5d4f143833a51c81c533cfe697b6c0fb266a537fab478f1c8",
+   "Classes/Camelot/Shaman.lua": "20c180d59af1dde44c2ab648955b221f2771e4ae0424ee130f0840689f4972bc",
+   "Classes/Camelot/Warlock.lua": "f1d16dbb32888ebc039b6761e282d9ed60b31915790d4ad05612a01946d0a869",
+   "Classes/Camelot/Warrior.lua": "31a56c69bfc43ba5f0e68e11999c3f4e6a47edd7a40df526082b0626416b00cf",
+   "Crafting/Recipes/Camelot/Alchemy.lua": "2afee618157ee2480e40f7d210bff19a8f94161710d06d1f5181f95d623b566d",
+   "Crafting/Recipes/Camelot/Blacksmithing.lua": "63d3c2d58af581b7a3f22816ef796ca65df5afe8433f5fd7b236ab1480a0f86a",
+   "Crafting/Recipes/Camelot/Cooking.lua": "05daa848232c2f453b8dafb8896603995f9418564966de8557da8c0600de7c3b",
+   "Crafting/Recipes/Camelot/Enchanting.lua": "e1ab60a07e9cd35befc5a1cbe5f0c640416a9856d27f7ce6641d399737b23612",
+   "Crafting/Recipes/Camelot/Engineering.lua": "b21fcd37cf0b1b8b397630d30686d38d1bc410e7d2dfb633b4b480b7543c6f20",
+   "Crafting/Recipes/Camelot/FirstAid.lua": "e75433a291aa2b4239344abec9d13a1a8d3934d08dcda115b0c0a6b45b6738ef",
+   "Crafting/Recipes/Camelot/Fishing.lua": "3b68666fc22342a277b5918da2d2720a1555cdd13fde672a425b1611fc736825",
+   "Crafting/Recipes/Camelot/Herbalism.lua": "cba8b4d7150611ed6d64b3ac12900d65490b1f39c8b35812474ea9c38e742144",
+   "Crafting/Recipes/Camelot/Leatherworking.lua": "6799229c5ebbede614d04c041c6dcffdbc49ef72b342296957e88c4f6adfc0be",
+   "Crafting/Recipes/Camelot/Mining.lua": "3d8865da0331d67f88f69d77340c7f9b372e8d7e6a0b15cf7c5d3c6e0a4841f1",
+   "Crafting/Recipes/Camelot/Skinning.lua": "38941f22f14b06efef893bd9882f698a3e5d0627abdbbbdb25a9b3684b02551a",
+   "Crafting/Recipes/Camelot/Tailoring.lua": "3164898ac8e372d72166edb23f2fe9fdfc199b4f6fd0589987b01330751e6d9f"
+  }
+ },
+ "tables": {
+  "AreaTable": {
+   "version": "1.60.1.71037",
+   "rows": 1404,
+   "sha256": "9aac5960ef4b8f3c01d9f46f399628ce7bb633ff865709d59fb59d9ce4cb43df"
+  },
+  "ArmorLocation": {
+   "version": "1.60.1.71037",
+   "rows": 23,
+   "sha256": "e13b149874fe9f8075411009f9c4e0d4140dd3298a647700feb155e6ad71f2fa"
+  },
+  "ContentTuning": {
+   "version": "1.60.1.71037",
+   "rows": 102,
+   "sha256": "80e55df31266c51f8a4d485b0546293e0accde2cff3f1741a82eaf45556d2f7d"
+  },
+  "Item": {
+   "version": "1.60.1.71037",
+   "rows": 32009,
+   "sha256": "4dc3125995aeda05fe20b4c4b97def50e8444fd2e47bdbfeab97e5ee09533bb7"
+  },
+  "ItemArmorQuality": {
+   "version": "1.60.1.71037",
+   "rows": 100,
+   "sha256": "1411c5bd3f36fc9faa8e27b6eb5dd29b839ad85880a19ba83e2cee7f5bdd7354"
+  },
+  "ItemArmorShield": {
+   "version": "1.60.1.71037",
+   "rows": 100,
+   "sha256": "741b0d7741dc4c91be5b45d3ced30a8198c3178ecdbdffe9bb055bb7479a8ff9"
+  },
+  "ItemArmorTotal": {
+   "version": "1.60.1.71037",
+   "rows": 100,
+   "sha256": "2cfdf38cc7dea5a92ca494eab45b4940d3415d3a137f6473716173d2d6413189"
+  },
+  "ItemDamageOneHand": {
+   "version": "1.60.1.71037",
+   "rows": 100,
+   "sha256": "591fd04d419f2cf878e614bec4c37aed120f00291c82b0c54799a24afbce6f7f"
+  },
+  "ItemDamageTwoHand": {
+   "version": "1.60.1.71037",
+   "rows": 100,
+   "sha256": "36061d34a6a15fc594be9a69afa0e5f29d1e4892fe88e593e2fac67539ff3f44"
+  },
+  "ItemDamageTwoHandCaster": {
+   "version": "1.60.1.71037",
+   "rows": 100,
+   "sha256": "36061d34a6a15fc594be9a69afa0e5f29d1e4892fe88e593e2fac67539ff3f44"
+  },
+  "ItemEffect": {
+   "version": "1.60.1.71037",
+   "rows": 12697,
+   "sha256": "0272d47d6bed698febbe29a4b58882adcf6c2bf43d211f926bfd96be47ae8a23"
+  },
+  "ItemSparse": {
+   "version": "1.60.1.71037",
+   "rows": 19400,
+   "sha256": "40a846d609a35d6fa4df63dfe0fed4166a96e753d2fe8f7f87fb0023ab50a1b0"
+  },
+  "ItemXItemEffect": {
+   "version": "1.60.1.71037",
+   "rows": 12683,
+   "sha256": "dd612cf4d32a4287861f57b9a19421f6bf111531b084197a3033a4f8c794c397"
+  },
+  "LFGDungeons": {
+   "version": "1.60.1.71037",
+   "rows": 76,
+   "sha256": "5e41c3350d315d90059d99fac3b109c7fdde5c912dce2c5580b45d47eabb4611"
+  },
+  "Map": {
+   "version": "1.60.1.71037",
+   "rows": 78,
+   "sha256": "a4fa6474f5bba3dc815f0e78943b3a907840b8f44bba605d4ff0680048994908"
+  },
+  "QuestV2": {
+   "version": "1.60.1.71037",
+   "rows": 6626,
+   "sha256": "90cf939d1231e08257527add9259d4fecd429763d57b3f075a0ec2ff73f5f6dd"
+  },
+  "RandPropPoints": {
+   "version": "1.60.1.71037",
+   "rows": 300,
+   "sha256": "e4a41af2ea8dc344c0c1ce36b26cba741b7f393cb74197e52d9893e6cb223db5"
+  },
+  "SkillLine": {
+   "version": "1.60.1.71037",
+   "rows": 154,
+   "sha256": "f3867d43ab42d1f5278e6e5028d0151bc06e4ef8e5cbd790a20df6ee57aa654d"
+  },
+  "SkillLineAbility": {
+   "version": "1.60.1.71037",
+   "rows": 7853,
+   "sha256": "6696abd03ef90ad250a12ac23778616c292c46f6a0082130fbe187c96ead0aa0"
+  },
+  "SpellEffect": {
+   "version": "1.60.1.71037",
+   "rows": 43538,
+   "sha256": "a0afcd6a6bfd078e6eaf77df82922c435a9a4558593cf78dfb483631a7b9bfd3"
+  },
+  "SpellName": {
+   "version": "1.60.1.71037",
+   "rows": 32503,
+   "sha256": "092602f9436e921ad62ea083f153028279a172bdf94c74f0c51f489c8f00bfc5"
+  },
+  "SpellReagents": {
+   "version": "1.60.1.71037",
+   "rows": 3319,
+   "sha256": "be6e987755f7097348eb072073ae3175b3d56016f43f90615a081d33d6affff6"
+  },
+  "TradeSkillCategory": {
+   "version": "1.60.1.71037",
+   "rows": 216,
+   "sha256": "96d291070c6e099a16e5251fcf511cdfe0fef700a7dc1d691d8839c8633699c8"
+  },
+  "UiMap": {
+   "version": "1.60.1.71037",
+   "rows": 60,
+   "sha256": "1f4aac70eaac015b1d2d0ea0faf6e3d7fb2cf7afdf45e5bb6772d9b80a72346b"
+  }
+ },
+ "counts": {
+  "professions": 13,
+  "recipes": 2530,
+  "items": 8788,
+  "itemsFallback": 556,
+  "itemsNameless": 254,
+  "vendorSold": 1857,
+  "gear": 3750,
+  "sources": 8046,
+  "npcs": 10469,
+  "quests": 5712,
+  "zones": 123,
+  "uimaps": 53,
+  "dungeons": 52,
+  "classSpells": 1401,
+  "wtRecipes": 2156,
+  "wtUnmatched": 39,
+  "benchmarkBands": 17,
+  "hotfixes": 1,
+  "questsDropped_src": 178,
+  "questsDropped_title": 51,
+  "questsDropped_level": 17,
+  "questsDropped_giver": 339
+ },
+ "outputs": {
+  "AzerothOracle_Data.toc": "07e5b01d6c785e467f4bc68409824cd6b70189f8cbd678adabcc0c3e59f5b745",
+  "Gear.lua": "40fef8f6384c9c11963076370a368f5570f933713bcd466eefd0a815c7759190",
+  "Items.lua": "312d19706cfcfc65ffa631405f6e98ccc182ddca00c205749dffab0d47931b9c",
+  "LICENSE-AllTheThings.txt": "955281b9174e0f66b08c8e83d31e0f38b2fcaa247ca3af92d1723d81a13cddfb",
+  "LICENSE-DropTables.txt": "d823adcc5bbaa2a511c2749b05515f515a531c4ad326c14dad94573e469c4250",
+  "LICENSE-GPL.txt": "8b1ba204bb69a0ade2bfcf65ef294a920f6bb361b317dba43c7ef29d96332b9b",
+  "LICENSE-pfQuest.txt": "7ee3c5402cd719de230f3bbc59a6506a3b2b65981d0d793f143fa5b08f926510",
+  "Meta.lua": "f6b47e2e7e11b5c2bb9f003226c616bd8d324f2cbec5cb150cf79326eba0891e",
+  "NOTICE.txt": "c9d556eaf970dfde54ea245dcc1e041651af87e29a4fcb6222c20c75aaadb12a",
+  "Professions.lua": "0dbcd7cc28d8dc9492a8462ebbae28762b47fa93640c722d65a833bf184c2280",
+  "Quests.lua": "f19d8fe45a5639188ddf62b6bc41b88e6829098799fd2cfb78f97f07a08d79b5",
+  "Sources.lua": "7fe3c1a3ab0af0c42cb8e48c042bdf19375d4abcdf14bc68d200a3d9791d0f44",
+  "Training.lua": "a6930a9c8fb93e8a2ab2f2e61e40dd5e22ac82d26442e1fb8b1dda911c5078a2",
+  "Zones.lua": "b2ea7930040c860f7f5c90e47d82cf608b4a30f994fb6324388a18c4154f84ed"
+ },
+ "contentDigest": "094478e7e12161e3999577a92286e948b0503d992064a16fd6edde657741b1b7"
+}

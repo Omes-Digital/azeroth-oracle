@@ -1,0 +1,1 @@
+{"expectPath":"/items/0/book/0/unit","schema":"prices","value":{"at":1795392000,"items":[{"at":1795392000,"book":[{"qty":2,"unit":0},{"qty":5,"unit":400}],"id":2840,"qty":7,"source":"scan","unit":1}],"v":1}}

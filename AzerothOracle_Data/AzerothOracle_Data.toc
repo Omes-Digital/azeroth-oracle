@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: Azeroth Oracle Data
+## LoadOnDemand: 1
+## Notes: Baked game data, build 1.60.1.71037
+Meta.lua
+Professions.lua
+Items.lua
+Gear.lua
+Sources.lua
+Quests.lua
+Zones.lua
+Training.lua
